@@ -63,9 +63,10 @@ the current state (listed in the spec's «Затронутые документ�
 - Update the task mark in the spec header. All tasks closed — spec status `сделана ГГГГ-ММ-ДД`.
   After that the spec file is never edited.
 - Commit after every finished task.
-- **Stop 2 — commit.** Before every commit show `git diff --stat`, the commit message and the result of
-  the full verification command, and ask whether to commit. Work without a spec (see section 1) has
-  this stop only and no plan.
+- **Stop 2 — commit.** Before every commit, mark the done plan steps `[x]` and check that the plan is
+  in the diff. Then show `git diff --stat`, the commit message and the result of the full
+  verification command, and ask whether to commit. Work without a spec (see section 1) has this stop
+  only and no plan.
 
 ## 6. Branch and merge request
 

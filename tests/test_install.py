@@ -440,6 +440,8 @@ def test_core_task_plan():
     assert "docs/specs/NNN-slug.plan.md" in skill
     assert "update the plan in the same commit" in skill
     assert "its plan" in rules
+    for text in (skill, rules):
+        assert "mark the done plan steps `[x]`" in text
     for readme in (ROOT / "core" / "templates" / "docs" / "specs" / "README.md", ROOT / "docs" / "specs" / "README.md"):
         assert "# План: NNN." in readme.read_text()
 
