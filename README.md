@@ -1,12 +1,12 @@
 # platform-agent-kit
 
 Набор правил и навыков агентов (Claude Code и OpenCode) для работы платформенного инженера: Terraform и
-Terragrunt (Yandex Cloud, Cloud.ru), Helm-чарты, GitLab CI, GitOps на Flux, экспортеры на Python, внешние
-API, дашборды Grafana. В кит входит только то, что уже обкатано в работе или согласовано по интервью.
+Terragrunt (Yandex Cloud, Cloud.ru), Helm-чарты, GitLab CI, GitOps на Flux, Python (FastAPI, Temporal,
+экспортеры), плагины Backstage, внешние API, дашборды Grafana. В кит входит только то, что уже обкатано в работе или согласовано по интервью.
 
 Агенту: чтобы поставить или обновить кит в проекте или во всех проектах папки, следуй `INSTALL.md`.
 
-Статус: ядро, установщик и десять профилей. Каждое изменение кита описано спецификацией в
+Статус: ядро, установщик и четырнадцать профилей. Каждое изменение кита описано спецификацией в
 `docs/specs/`, план — в `TASKS.md`: дальше профили-заготовки по интервью и перевод существующих проектов
 на кит.
 
@@ -27,7 +27,11 @@ API, дашборды Grafana. В кит входит только то, что 
 |---|---|---|
 | ядро | общие правила, подход к доработкам, ревью | `change-workflow`; сторонние: `test-driven-development`, `verification-before-completion`, `systematic-debugging`, `source-driven-development`, `ru-text`, `no-ai-slop` |
 | `helm` | Helm-чарты по правилам команды, скрипт проверки `dev/check-chart.sh` | `helm-conventions`; сторонний `helm-chart-scaffolding` |
-| `python-exporter` | Prometheus-экспортер на Python, который опрашивает внешний API | `python-exporter`; сторонние `python-code-style`, `docker-patterns` |
+| `python` | общие правила Python: uv, Ruff, ty, pytest; база для `python-exporter`, `fastapi`, `temporal` | сторонние `python-code-style`, `python-testing-patterns`, `async-python-patterns` |
+| `python-exporter` | Prometheus-экспортер на Python, который опрашивает внешний API; требует `python` | `python-exporter`; сторонний `docker-patterns` |
+| `fastapi` | API на FastAPI: клиент Temporal, контракт OpenAPI с Backstage, деплой в k8s; требует `python` | сторонний официальный `fastapi` |
+| `temporal` | workflow и activity Temporal на Python SDK, свой кластер; требует `python` | сторонний официальный `temporal-developer` |
+| `backstage` | frontend- и backend-плагины Backstage, работа через API проекта | сторонние `frontend-plugin-development`, `backend-plugin-development` |
 | `external-api` | работа с внешним API без доступа к самой системе, шаблон `docs/api-facts.md` | `api-fact-check` |
 | `yandex-cloud` | API Yandex Cloud; требует `external-api` | `yc-fact-check` |
 | `grafana` | любой дашборд Grafana JSON-ом в репозитории | `grafana-dashboard` |
@@ -99,7 +103,9 @@ git -C ~/projects/platform-agent-kit pull
 1. **Спецификация** `docs/specs/NNN-slug.md` в статусе «черновик». Агент показывает выжимку и
    **останавливается**: статус «принята» он ставит только после явного «да» человека. Ответы на
    вопросы по ходу — ещё не одобрение.
-2. **Задача** в `TASKS.md`, **падающий тест**, **код**, перенос изменения в документы проекта.
+2. **Задача** в `TASKS.md` и **план** `docs/specs/NNN-slug.plan.md`: файлы, шаги, тесты. План
+   переживает сжатие контекста; разошёлся с кодом — правится в том же коммите. Дальше **падающий
+   тест**, **код**, перенос изменения в документы проекта.
 3. **Перед каждым коммитом агент останавливается**: показывает `git diff --stat`, сообщение и результат
    проверки и ждёт «коммить».
 4. **Ветка и MR.** Ветка `feature/PROJ-123-slug` с ключом Jira из просьбы или текущей ветки; нет ключа
@@ -107,8 +113,12 @@ git -C ~/projects/platform-agent-kit pull
    до трёх строк и только «зачем». Агент не пушит и не мержит: он даёт заголовок и описание MR, push,
    MR и мерж в GitLab делает человек.
 
+Если человек второй раз поправил одну и ту же ошибку, агент предлагает строку в подраздел
+`Known mistakes` раздела проекта `AGENTS.md`: что идёт не так и как правильно. Записывает только после
+«да», и в следующей сессии ошибка уже в правилах.
+
 Работа без спецификации (исправление под описанное поведение, опечатки, документы) проходит только
-остановку перед коммитом. Решения — К17, К20, К21 в `docs/00-overview.md`.
+остановку перед коммитом и идёт без плана. Решения — К17, К20, К21, К23 в `docs/00-overview.md`.
 
 ## Проект без кита
 

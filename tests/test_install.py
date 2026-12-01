@@ -214,10 +214,14 @@ def test_third_party_skill_names(kit, project):
     sha = "0" * 40
     (prof / "skills.txt").write_text(
         f"https://github.com/owner/repo/tree/{sha}/skills/sub-skill\nhttps://github.com/owner/root-skill/tree/{sha}\n"
+        f"https://github.com/owner/skill-renamed/tree/{sha} renamed\n"
     )
     install(kit, project, "test-third")
     skills = [line for line in read(project, ".agent-kit.lock").splitlines() if line.startswith("skills=")][0]
-    assert {"sub-skill", "root-skill"} <= set(skills.removeprefix("skills=").split())
+    names = set(skills.removeprefix("skills=").split())
+    # Явное имя вторым полем — когда name в SKILL.md не совпадает с именем репозитория.
+    assert {"sub-skill", "root-skill", "renamed"} <= names
+    assert "skill-renamed" not in names
     assert sha not in skills
 
 
@@ -225,6 +229,18 @@ def test_third_party_skill_names(kit, project):
 def test_every_real_profile(kit, project, profile):
     install(kit, project, profile)
     assert profile in read(project, ".agent-kit.lock")
+
+
+def test_python_base_profile(kit, project):
+    """Профиль python — база: его требуют python-exporter, fastapi и temporal, навык стиля в нём одном (К22)."""
+    for profile in ("python-exporter", "fastapi", "temporal"):
+        assert (ROOT / "profiles" / profile / "requires").read_text().split() == ["python"], profile
+    owners = [p.parent.name for p in (ROOT / "profiles").glob("*/skills.txt") if "/python-code-style" in p.read_text()]
+    assert owners == ["python"]
+    install(kit, project, "fastapi", "temporal")
+    lock = read(project, ".agent-kit.lock")
+    assert "profiles=python fastapi temporal" in lock
+    assert read(project, "AGENTS.md").count("## Python\n") == 1
 
 
 def test_kit_agents_block_up_to_date(kit, project):
@@ -414,6 +430,29 @@ def test_rules_keep_workflow_after_compaction():
     rules = " ".join((ROOT / "core" / "rules.md").read_text().split())
     assert order in rules
     assert "compaction" in rules
+
+
+def test_core_task_plan():
+    """План задачи — файл рядом со спекой, переживает сжатие контекста (К23)."""
+    skill = " ".join((ROOT / "core" / "skills" / "change-workflow" / "SKILL.md").read_text().split())
+    rules = " ".join((ROOT / "core" / "rules.md").read_text().split())
+    assert "spec → task → plan → failing test" in skill
+    assert "docs/specs/NNN-slug.plan.md" in skill
+    assert "update the plan in the same commit" in skill
+    assert "its plan" in rules
+    for text in (skill, rules):
+        assert "mark the done plan steps `[x]`" in text
+    for readme in (ROOT / "core" / "templates" / "docs" / "specs" / "README.md", ROOT / "docs" / "specs" / "README.md"):
+        assert "# План: NNN." in readme.read_text()
+
+
+def test_core_known_mistakes(kit, project):
+    """Повторную ошибку агент предлагает записать в раздел проекта, пишет после «да» (К23)."""
+    rules = " ".join((ROOT / "core" / "rules.md").read_text().split())
+    assert "Known mistakes" in rules
+    assert "only after the user's yes" in rules
+    install(kit, project)
+    assert "### Known mistakes" in read(project, "AGENTS.md")
 
 
 FLUX_TOOLS = ("kustomize", "kubeconform", "yq", "flux", "flux-operator")

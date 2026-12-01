@@ -8,7 +8,8 @@
 2. Read this file and `TASKS.md`.
 3. Take the first task marked `[~]`; if none, the first `[ ]` in order. A new request that changes
    behaviour has no task yet: start it with `change-workflow`.
-4. Read only the documents the task links to and its spec (the `Спека:` line).
+4. Read only the documents the task links to, its spec (the `Спека:` line) and its plan
+   (`docs/specs/NNN-slug.plan.md`).
 5. Do the task, check it against the spec's «Готово, когда», update `TASKS.md`.
 
 ## Rules that must not be broken
@@ -31,10 +32,14 @@
    `AskUserQuestion`, OpenCode: `question`). Give options with honest pros and cons, the recommended
    one first.
 7. **Spec first, then task, then code.** Any behaviour change follows `change-workflow` in a fixed
-   order: spec → task → failing test → code → docs → merge request. Stop for the user twice: after the
-   spec draft (status `принята` only after the user's explicit yes) and before every commit. Without a
-   spec you may only fix code to match already described behaviour, refactor without behaviour
-   change, fix typos and docs.
+   order: spec → task → plan → failing test → code → docs → merge request. Stop for the user twice:
+   after the spec draft (status `принята` only after the user's explicit yes) and before every
+   commit; before that stop, mark the done plan steps `[x]`: the plan goes into the same commit.
+   Without a spec you may only fix code to match already described behaviour, refactor without
+   behaviour change, fix typos and docs.
+8. **A mistake corrected twice goes into the rules.** When the user corrects the same mistake a second
+   time, propose one line for the `Known mistakes` list in the project section of this file: what goes
+   wrong and how to do it right. Write it only after the user's yes.
 
 ## Skills
 
